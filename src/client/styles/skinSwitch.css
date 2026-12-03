@@ -1,0 +1,26 @@
+/* ---------- Look switch ---------- */
+.skin-switch {
+  display: inline-flex;
+  margin-top: 10px;
+  border: 1px solid var(--line-hot);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.skin-switch button {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  padding: 4px 12px;
+  cursor: pointer;
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.skin-switch button[aria-checked='true'] {
+  background: color-mix(in srgb, var(--magenta) 18%, transparent);
+  color: var(--title);
+}
+.skin-switch button:hover {
+  color: var(--text);
+}

@@ -1,0 +1,56 @@
+/* ---------- Skills ---------- */
+.skills {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.skill-top {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.skill-lv {
+  font-family: var(--f-display);
+  font-weight: 800;
+  color: var(--violet);
+  font-size: 0.85rem;
+  min-width: 2.8em;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--violet) 50%, transparent);
+}
+.skill-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.skill-xp {
+  font-family: var(--f-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.bar {
+  height: 6px;
+  background: color-mix(in srgb, var(--violet) 12%, transparent);
+  margin-top: 6px;
+  position: relative;
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--violet), var(--cyan));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--cyan) 50%, transparent);
+  transition: width 0.5s ease;
+}
+
+.inline-add {
+  display: flex;
+  gap: 8px;
+}
+.inline-add input {
+  flex: 1;
+}
+.inline-add .cost {
+  flex: 0 0 76px;
+}

@@ -1,0 +1,134 @@
+/* ---------- Mission form ---------- */
+.mform {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 4%, transparent);
+  box-shadow: inset 0 0 30px color-mix(in srgb, var(--cyan) 6%, transparent);
+}
+.mform-title {
+  font-family: var(--f-display);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--cyan);
+  font-size: 0.85rem;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.mform > .field {
+  flex: none;
+}
+.label {
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.field-hint {
+  flex: 1 1 180px;
+  margin: 0 0 8px;
+}
+input,
+select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  background: var(--input-bg);
+  border: 1px solid var(--line-hot);
+  color: var(--text);
+  border-radius: var(--radius);
+}
+input:focus,
+select:focus {
+  border-color: var(--cyan);
+  box-shadow:
+    0 0 0 1px var(--cyan),
+    0 0 14px color-mix(in srgb, var(--cyan) 25%, transparent);
+  outline: none;
+}
+input::placeholder {
+  color: var(--placeholder);
+}
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.kinds legend {
+  margin-bottom: 6px;
+}
+@media (max-width: 560px) {
+  .kinds {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.kind {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  border: 1px solid var(--line-hot);
+  cursor: pointer;
+}
+.kind input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.kind.on {
+  border-color: var(--magenta);
+  background: color-mix(in srgb, var(--magenta) 8%, transparent);
+  box-shadow: inset 3px 0 0 var(--magenta);
+}
+.kind:has(input:focus-visible) {
+  outline: 2px solid var(--cyan);
+}
+.kind-label {
+  font-weight: 600;
+}
+.kind-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.xp-set {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.xp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 100px;
+  gap: 8px;
+}
+.form-error {
+  margin: 0;
+  color: var(--magenta);
+  font-family: var(--f-mono);
+  font-size: 0.85rem;
+}
+.mform-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
