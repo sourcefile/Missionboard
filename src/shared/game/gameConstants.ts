@@ -1,0 +1,5 @@
+const MAX_SUBTASKS = 20
+
+const MAX_SKILLS_PER_TASK = 3
+
+export { MAX_SKILLS_PER_TASK, MAX_SUBTASKS }
