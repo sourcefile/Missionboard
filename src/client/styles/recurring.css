@@ -1,0 +1,29 @@
+/* ---------- Recurring missions ---------- */
+.group-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tag-daily {
+  color: var(--green);
+  border-color: color-mix(in srgb, var(--green) 50%, transparent);
+}
+.tag-weekly {
+  color: var(--orange);
+  border-color: color-mix(in srgb, var(--orange) 50%, transparent);
+}
+.mission.is-recurring:not(.is-done)::before {
+  background: color-mix(in srgb, var(--green) 55%, transparent);
+}
+.status-reset {
+  color: var(--muted);
+}
+.streak {
+  color: var(--orange);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.streak::before {
+  content: '▲ ';
+}

@@ -30,10 +30,20 @@ Run `npm run lint:fix && npm run format` before committing.
 src/
   client/                    React dashboard (Vite)
     main.tsx                 entry point: fonts, styles, mounts <Board />
-    styles.css
+    styles/                  CSS, see section 9
+      index.css              imports every file below, in cascade order
+      base.css, hud.css, missions.css, ...   one file per part of the board
+      skins/
+        cyberpunk.css        everything only the Cyberpunk look has
+        fantasy.css          everything only the Fantasy look has
     constants/               app-wide constants and utilities (used by more than one feature)
-      skins.ts               the two looks (Cyberpunk, Fantasy) and their wording
-      skinUtils.ts           load / apply the chosen look
+      skins/                 the looks: one file per look, plus what they share
+        cyberpunkSkin.ts     Cyberpunk wording and theme colour
+        fantasySkin.ts       Fantasy wording and theme colour
+        skinsConstants.ts    SKINS (all looks by name), SKIN_NAMES, default look, storage key
+        skinUtils.ts         load / apply the chosen look
+        types.ts             Skin, SkinName
+        index.ts
       index.ts
     common/                  shared UI components and hooks (used by more than one feature)
     pages/
@@ -214,13 +224,37 @@ style guide's examples:
 - 100-character lines
 - 2-space indentation
 
-## 9. Feature flags
+## 9. Styles and looks (skins)
+
+The board has two looks, Cyberpunk (the default) and Fantasy, picked in the header. The chosen look
+is set as `data-skin` on `<html>`.
+
+- **One CSS file per part of the board** in `src/client/styles/` (`hud.css`, `missions.css`,
+  `missionForm.css`, ...), all imported by `styles/index.css`. `main.tsx` imports only
+  `styles/index.css`. A new part of the board gets its own file, added to `index.css`.
+- **The import order in `index.css` is the cascade order.** A later file may refine an earlier one,
+  so add files where they belong and don't reorder without checking both looks.
+- **Shared files hold layout and the default look, written with tokens** (`var(--cyan)`,
+  `var(--panel)`, `var(--f-display)`, ...), never with a skin selector.
+- **Everything that belongs to one look goes in `styles/skins/<look>.css`:** its fonts
+  (`@import '@fontsource/...'`), its tokens, its page atmosphere and every rule that only that look
+  needs. Cyberpunk sets its tokens on plain `:root`, so it is also the look before a skin is applied.
+  Every other look scopes all its rules under `[data-skin='<look>']` and is imported last.
+  _A `[data-skin=...]` selector outside `styles/skins/` is a mistake._
+- **Wording and settings per look go in `src/client/constants/skins/<look>Skin.ts`**, one `Skin`
+  object per file, collected in `SKINS` in `skinsConstants.ts`. Components take wording from the
+  current look's `Skin` rather than hard-coding it.
+- **Adding a look:** add its name to `SkinName`, add `<look>Skin.ts` and register it in `SKINS`, add
+  `styles/skins/<look>.css` and import it at the end of `styles/index.css`. Check that every existing
+  look still works.
+
+## 10. Feature flags
 
 We have none. If we add one, follow the guide: one central `Record<FlagName, boolean>` with a
 `FlagName` union type, read through a `useFlag('name')` hook that also honours a localStorage
 override. Use flags only for real rollouts or redesigns, and remove them once the feature is stable.
 
-## 10. Server code (`src/server`) and shared rules (`src/shared`)
+## 11. Server code (`src/server`) and shared rules (`src/shared`)
 
 The source guide is about React; these parts follow it where it applies:
 
@@ -231,7 +265,7 @@ The source guide is about React; these parts follow it where it applies:
 - Every schema change bumps `schema_version` and adds a migration step in `Store.migrate()`; existing
   databases must keep working.
 
-## 11. Tooling and CI
+## 12. Tooling and CI
 
 | Command                | What it does                                |
 | ---------------------- | ------------------------------------------- |

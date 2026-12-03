@@ -1,0 +1,112 @@
+/* ---------- HUD ---------- */
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.brand-kicker {
+  font-family: var(--f-mono);
+  color: var(--magenta);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+}
+h1,
+h2 {
+  font-family: var(--f-display);
+  margin: 0;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(1.7rem, 4.5vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--title);
+  text-shadow:
+    0 0 12px color-mix(in srgb, var(--cyan) 55%, transparent),
+    0 0 32px color-mix(in srgb, var(--cyan) 25%, transparent);
+}
+
+.hud-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(110px, auto));
+  gap: 10px;
+}
+@media (max-width: 640px) {
+  .hud-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+}
+.hud-stat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 16px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line-hot);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+}
+.hud-label {
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.hud-value {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 1.6rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.hud-value small {
+  font-family: var(--f-mono);
+  font-size: 0.75rem;
+}
+.hud-credits {
+  border-color: var(--yellow);
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--yellow) 8%, transparent);
+}
+.hud-credits .hud-value {
+  color: var(--yellow);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--yellow) 45%, transparent);
+}
+.hud-value .unit {
+  font-size: 0.8rem;
+  font-family: var(--f-mono);
+  color: var(--muted);
+  text-shadow: none;
+}
+.hud-credits.pulse {
+  animation: pulse 0.7s ease-out;
+}
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 color-mix(in srgb, var(--yellow) 0%, transparent);
+  }
+  30% {
+    box-shadow: 0 0 34px color-mix(in srgb, var(--yellow) 60%, transparent);
+  }
+  100% {
+    box-shadow: inset 0 0 24px color-mix(in srgb, var(--yellow) 8%, transparent);
+  }
+}
+.hud-bar {
+  display: block;
+  height: 3px;
+  background: var(--line);
+  margin-top: 6px;
+}
+.hud-bar i {
+  display: block;
+  height: 100%;
+  background: var(--violet);
+  box-shadow: 0 0 8px var(--violet);
+}
+.warn {
+  color: var(--orange);
+}

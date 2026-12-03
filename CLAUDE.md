@@ -26,5 +26,6 @@ doesn't fit, update STYLE.md and `eslint.config.js` together in the same change.
 - Keep behaviour and existing data intact: schema changes go through `Store.migrate()` in
   `src/server/db.ts` with a new `schema_version`.
 - Game rules (credits, XP, levels, ranks, validation) live in `src/shared` so client and server agree.
-- Both looks (Cyberpunk and Fantasy) must keep working; wording per look lives in
-  `src/client/constants/skins.ts`.
+- Both looks (Cyberpunk and Fantasy) must keep working. Each look has its own files: wording in
+  `src/client/constants/skins/<look>Skin.ts`, styling in `src/client/styles/skins/<look>.css`
+  (see STYLE.md section 9).
