@@ -25,6 +25,7 @@ const CYBERPUNK_SKIN: Skin = {
   operations: 'Operations',
   subtaskDone: (c) => `Objective cleared. +${c} credits`,
   operationDone: (b) => `Operation complete! Bonus +${b} credits`,
+  calendar: 'Calendar',
 }
 
 export { CYBERPUNK_SKIN }

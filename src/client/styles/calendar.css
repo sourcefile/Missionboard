@@ -1,0 +1,243 @@
+/* ---------- Calendar: month grid with room left per 8-hour day, plus the picked day's list ---------- */
+.panel-calendar::before {
+  background: var(--yellow);
+  box-shadow: 0 0 10px var(--yellow);
+}
+.cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cal-month {
+  min-width: 11ch;
+  text-align: center;
+  font-family: var(--f-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  color: var(--title);
+}
+.cal-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 18px;
+  align-items: start;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.cal-weekday {
+  text-align: center;
+  font-family: var(--f-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cal-day {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 80px;
+  padding: 6px;
+  text-align: left;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.cal-day:hover {
+  border-color: var(--line-hot);
+}
+.cal-day.is-other {
+  opacity: 0.45;
+}
+.cal-day.is-today {
+  border-color: color-mix(in srgb, var(--cyan) 60%, transparent);
+}
+.cal-day.is-today .cal-date {
+  color: var(--cyan);
+}
+.cal-day[aria-pressed='true'] {
+  border-color: var(--cyan);
+  box-shadow: inset 0 0 0 1px var(--cyan);
+}
+.cal-date {
+  font-family: var(--f-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.capacity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--f-mono);
+  font-size: 0.7rem;
+  color: var(--green);
+}
+.capacity-bar {
+  flex: 1;
+  min-width: 24px;
+  height: 4px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--muted) 25%, transparent);
+}
+.capacity-bar i {
+  display: block;
+  height: 100%;
+  background: currentColor;
+}
+.capacity-pct {
+  white-space: nowrap;
+}
+.capacity-free {
+  color: var(--muted);
+}
+.capacity-tight {
+  color: var(--orange);
+}
+.capacity-over {
+  color: var(--magenta);
+}
+.cal-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.cal-title {
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-title.is-done,
+.cal-entry.is-done .cal-entry-title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.cal-more {
+  font-family: var(--f-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.cal-dot {
+  display: none;
+}
+.cal-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.cal-detail-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cal-detail h3 {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 0.95rem;
+  color: var(--title);
+}
+.cal-empty {
+  margin: 0;
+}
+.cal-entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cal-entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  align-items: center;
+  padding-bottom: 6px;
+  font-size: 0.88rem;
+  border-bottom: 1px dashed var(--line);
+}
+.cal-entry-title {
+  overflow-wrap: anywhere;
+}
+.cal-entry-when {
+  grid-column: 2;
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.cal-entry-when:empty {
+  display: none;
+}
+.cal-entry-time {
+  grid-column: 3;
+  grid-row: 1;
+  font-family: var(--f-mono);
+  font-size: 0.78rem;
+  color: var(--yellow);
+  white-space: nowrap;
+}
+
+/* Phones get the calendar as its own view, picked in the view switch under the header. */
+.view-switch {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .cal-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .view-switch {
+    display: flex;
+  }
+  .view-switch button {
+    flex: 1;
+    padding: 10px 12px;
+  }
+  .shell[data-view='board'] .panel-calendar,
+  .shell[data-view='calendar'] .grid {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .cal-grid {
+    gap: 3px;
+  }
+  .cal-day {
+    align-items: center;
+    gap: 3px;
+    min-height: 60px;
+    padding: 5px 3px;
+  }
+  .cal-day .capacity {
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+  }
+  .cal-day .capacity-bar {
+    flex: none;
+    width: 100%;
+  }
+  .cal-day .capacity-word,
+  .cal-titles {
+    display: none;
+  }
+  .cal-dot {
+    display: block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--cyan);
+  }
+}

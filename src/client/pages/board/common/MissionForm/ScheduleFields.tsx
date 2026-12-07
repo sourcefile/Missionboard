@@ -1,4 +1,5 @@
 import { type TaskKind } from '../../../../../shared/game'
+import { PlanFields } from './PlanFields'
 
 interface ScheduleFieldsProps {
   kind: TaskKind
@@ -6,10 +7,12 @@ interface ScheduleFieldsProps {
   day: string
   start: string
   end: string
+  estimate: string
   onDurationChange: (duration: string) => void
   onDayChange: (day: string) => void
   onStartChange: (start: string) => void
   onEndChange: (end: string) => void
+  onEstimateChange: (estimate: string) => void
 }
 
 /** The "when" inputs that belong to the picked mission type. */
@@ -19,11 +22,24 @@ export const ScheduleFields = ({
   day,
   start,
   end,
+  estimate,
   onDurationChange,
   onDayChange,
   onStartChange,
   onEndChange,
+  onEstimateChange,
 }: ScheduleFieldsProps) => {
+  if (kind === 'extra' || kind === 'operation') {
+    return (
+      <PlanFields
+        day={day}
+        estimate={estimate}
+        onDayChange={onDayChange}
+        onEstimateChange={onEstimateChange}
+      />
+    )
+  }
+
   if (kind === 'duration') {
     return (
       <div className='row'>

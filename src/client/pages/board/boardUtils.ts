@@ -77,6 +77,17 @@ const windowLabel = (start: string, end: string, now: Date): string => {
   return `${dayPart} ${timeFormat.format(s)}–${sameDay ? timeFormat.format(e) : `${fmtDay(e)} ${timeFormat.format(e)}`}`
 }
 
+/** "est. 2h · Tue 8 Dec" for extra missions and operations with a plan day or estimate. */
+const planLabel = (t: Task, now: Date): string => {
+  const parts = t.durationMin ? [`est. ${fmtDuration(t.durationMin)}`] : []
+  if (t.day) {
+    const day = localDay(t.day)
+    parts.push(day.toDateString() === now.toDateString() ? 'Today' : fmtDay(day))
+  }
+
+  return parts.join(' · ')
+}
+
 const whenLabel = (t: Task, now = new Date()): string => {
   if (isRecurring(t.kind)) {
     return [
@@ -97,13 +108,14 @@ const whenLabel = (t: Task, now = new Date()): string => {
     return parts.join(' · ')
   }
 
+  const plan = planLabel(t, now)
   if (t.kind === 'operation') {
     const done = t.subtasks.filter((s) => s.done).length
 
-    return `${done}/${t.subtasks.length} subtasks`
+    return [`${done}/${t.subtasks.length} subtasks`, plan].filter(Boolean).join(' · ')
   }
 
-  return 'No deadline'
+  return plan || 'No deadline'
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')

@@ -27,6 +27,9 @@ type UseMissionFormReturn = {
   setStart: (start: string) => void
   end: string
   setEnd: (end: string) => void
+  /** Extra missions and operations: estimated hours, as typed. */
+  estimate: string
+  setEstimate: (estimate: string) => void
   /** The reward the user typed, or null to follow the suggestion. */
   credits: string | null
   setCredits: (credits: string | null) => void
@@ -70,6 +73,22 @@ const initialSubs = (task: Task | null): SubtaskRow[] => {
   }))
 }
 
+const canPlan = (kind: TaskKind) => kind === 'duration' || kind === 'extra' || kind === 'operation'
+
+const hasEstimate = (kind: TaskKind) => kind === 'extra' || kind === 'operation'
+
+const initialEstimate = (task: Task | null) =>
+  task && hasEstimate(task.kind) && task.durationMin ? String(task.durationMin / 60) : ''
+
+const durationOf = (kind: TaskKind, duration: string, estimate: string): number | null => {
+  if (kind === 'duration') return Math.round(Number(duration))
+  if ((kind === 'daily' || kind === 'weekly') && duration.trim() !== '')
+    return Math.round(Number(duration))
+  if (hasEstimate(kind) && estimate.trim() !== '') return Math.round(Number(estimate) * 60)
+
+  return null
+}
+
 const nextFullHour = () => {
   const d = new Date()
   d.setMinutes(0, 0, 0)
@@ -98,6 +117,7 @@ export const useMissionForm = (
     task ? (task.durationMin == null ? '' : String(task.durationMin)) : '30',
   )
   const [day, setDay] = useState(task?.day ?? '')
+  const [estimate, setEstimate] = useState(() => initialEstimate(task))
   const [start, setStart] = useState(
     task?.start ? toLocalInput(new Date(task.start)) : toLocalInput(nextHour),
   )
@@ -145,11 +165,8 @@ export const useMissionForm = (
     title,
     kind,
     credits: Math.round(Number(creditValue)),
-    durationMin:
-      kind === 'duration' || ((kind === 'daily' || kind === 'weekly') && duration.trim() !== '')
-        ? Math.round(Number(duration))
-        : null,
-    day: kind === 'duration' && day ? day : null,
+    durationMin: durationOf(kind, duration, estimate),
+    day: canPlan(kind) && day ? day : null,
     start: kind === 'window' ? new Date(start).toISOString() : null,
     end: kind === 'window' ? new Date(end).toISOString() : null,
     xp: xp
@@ -196,6 +213,8 @@ export const useMissionForm = (
     setStart,
     end,
     setEnd,
+    estimate,
+    setEstimate,
     credits,
     setCredits,
     creditValue,

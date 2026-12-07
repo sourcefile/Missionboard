@@ -89,6 +89,19 @@ const validateSubtasks = (
   return { ok: true, value: out }
 }
 
+const isEmpty = (v: unknown) => v == null || v === ''
+
+/** Copies an optional YYYY-MM-DD plan date onto `out`. */
+const readDay = (r: Record<string, unknown>, out: Required<TaskInput>): string | null => {
+  if (isEmpty(r.day)) return null
+  if (typeof r.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.day))
+    return 'Use a date like 2026-11-26.'
+
+  out.day = r.day
+
+  return null
+}
+
 /** Checks the scheduling fields of a mission and copies the ones that belong to its kind onto `out`. */
 const validateSchedule = (r: Record<string, unknown>, out: Required<TaskInput>): string | null => {
   if (out.kind === 'duration') {
@@ -96,13 +109,20 @@ const validateSchedule = (r: Record<string, unknown>, out: Required<TaskInput>):
       return 'Set a duration of at least 1 minute.'
 
     out.durationMin = r.durationMin
-    if (r.day == null || r.day === '') return null
-    if (typeof r.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.day))
-      return 'Use a date like 2026-11-26.'
 
-    out.day = r.day
+    return readDay(r, out)
+  }
 
-    return null
+  // Extra missions and operations may get a plan day and an estimate, so they show on the calendar.
+  if (out.kind === 'extra' || out.kind === 'operation') {
+    if (!isEmpty(r.durationMin)) {
+      if (!isInt(r.durationMin) || r.durationMin < 1 || r.durationMin > 24 * 60)
+        return 'Set an estimate between 1 minute and 24 hours, or leave it empty.'
+
+      out.durationMin = r.durationMin
+    }
+
+    return readDay(r, out)
   }
 
   if (out.kind === 'window') {
@@ -117,7 +137,7 @@ const validateSchedule = (r: Record<string, unknown>, out: Required<TaskInput>):
     return null
   }
 
-  if (isRecurring(out.kind) && r.durationMin != null && r.durationMin !== '') {
+  if (isRecurring(out.kind) && !isEmpty(r.durationMin)) {
     if (!isInt(r.durationMin) || r.durationMin < 1 || r.durationMin > 24 * 60)
       return 'Set a duration between 1 minute and 24 hours, or leave it empty.'
 

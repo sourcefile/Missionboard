@@ -28,6 +28,8 @@ type Skin = {
   operations: string
   subtaskDone: (credits: number) => string
   operationDone: (bonus: number) => string
+  /** The calendar view's name. */
+  calendar: string
 }
 
 export type { Skin, SkinName }
