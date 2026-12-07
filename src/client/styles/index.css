@@ -1,0 +1,24 @@
+/* Mission Board: two looks picked in the header, stored per browser.
+   Layout: HUD bar on top, missions panel left, skills / shop / log column right; stacks on phones.
+
+   One file per part of the board, imported in cascade order: later files may refine earlier ones
+   (ranks.css widens the HUD grid), so keep this order when adding a file.
+   Each look has its own file in skins/: its fonts, tokens, atmosphere and overrides.
+   Cyberpunk is the default look (tokens on plain :root); Fantasy overrides it under
+   [data-skin='fantasy'] and must come last. */
+@import './skins/cyberpunk.css';
+@import './base.css';
+@import './hud.css';
+@import './layout.css';
+@import './buttons.css';
+@import './missions.css';
+@import './missionForm.css';
+@import './skills.css';
+@import './shop.css';
+@import './creditLog.css';
+@import './toast.css';
+@import './skinSwitch.css';
+@import './recurring.css';
+@import './ranks.css';
+@import './operations.css';
+@import './skins/fantasy.css';

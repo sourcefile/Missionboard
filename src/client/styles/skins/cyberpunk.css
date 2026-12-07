@@ -1,0 +1,131 @@
+/* =====================================================================
+   CYBERPUNK (default look): a neon HUD, dark only.
+   Its tokens sit on plain :root, so it is the look before a skin is applied.
+   The atmosphere (glow, perspective grid, scanlines) and the glitching
+   title live here; components use the tokens and need no skin selectors.
+   ===================================================================== */
+@import '@fontsource/orbitron/600.css';
+@import '@fontsource/orbitron/800.css';
+@import '@fontsource/chakra-petch/400.css';
+@import '@fontsource/chakra-petch/600.css';
+@import '@fontsource/share-tech-mono/400.css';
+
+:root {
+  --bg: #05060b;
+  --bg-2: #0a0d18;
+  --panel: rgba(12, 16, 30, 0.86);
+  --line: #1d2540;
+  --line-hot: #2f3d6b;
+  --text: #d9e2ff;
+  --muted: #7682a8;
+  --cyan: #00f0ff;
+  --magenta: #ff2a6d;
+  --yellow: #fcee0a;
+  --green: #3dffa8;
+  --orange: #ff8a3d;
+  --violet: #9d7bff;
+
+  --f-display: 'Orbitron', 'Eurostile', 'Segoe UI', system-ui, sans-serif;
+  --f-body: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
+  --f-mono: 'Share Tech Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --title: #ffffff;
+  --on-accent: var(--bg);
+  --input-bg: rgba(0, 0, 0, 0.45);
+  --placeholder: #4c5679;
+  --toast-bg: #05060b;
+  --card: rgba(5, 8, 18, 0.7);
+  --radius: 0px;
+
+  --cut: 12px;
+  color-scheme: dark;
+}
+
+/* ---- the night sky: magenta and cyan glow ---- */
+html {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(
+      1200px 600px at 85% -10%,
+      color-mix(in srgb, var(--magenta) 14%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      900px 500px at -10% 110%,
+      color-mix(in srgb, var(--cyan) 10%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(var(--bg), var(--bg-2));
+  background-attachment: fixed;
+}
+
+/* perspective grid + scanlines */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--cyan) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--cyan) 5%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, transparent, #000 40%, #000);
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.025) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/* ---- the title glitches now and then ---- */
+.glitch {
+  position: relative;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.7;
+}
+.glitch::before {
+  color: var(--magenta);
+  transform: translate(2px, 0);
+  clip-path: inset(0 0 62% 0);
+  animation: glitch 6s infinite steps(1);
+}
+.glitch::after {
+  color: var(--cyan);
+  transform: translate(-2px, 0);
+  clip-path: inset(58% 0 0 0);
+  animation: glitch 6s infinite steps(1) reverse;
+}
+@keyframes glitch {
+  0%,
+  92%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  93% {
+    transform: translate(3px, -1px);
+    opacity: 0.8;
+  }
+  95% {
+    transform: translate(-3px, 1px);
+    opacity: 0.8;
+  }
+  97% {
+    transform: translate(1px, 0);
+    opacity: 0.6;
+  }
+}

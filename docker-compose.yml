@@ -3,7 +3,7 @@ services:
     build: .
     image: mission-board:latest
     ports:
-      - "8080:8080"
+      - '8080:8080'
     environment:
       # Daily missions refresh at midnight and weekly ones at the start of the week, in this time zone.
       TZ: Europe/Amsterdam

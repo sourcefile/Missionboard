@@ -1,0 +1,32 @@
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  z-index: 60;
+  max-width: calc(100% - 32px);
+  padding: 11px 18px;
+  font-family: var(--f-mono);
+  letter-spacing: 0.04em;
+  background: var(--toast-bg);
+  border: 1px solid;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
+}
+.toast-ok {
+  color: var(--green);
+  border-color: var(--green);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--green) 30%, transparent);
+}
+.toast-err {
+  color: var(--magenta);
+  border-color: var(--magenta);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--magenta) 30%, transparent);
+}
