@@ -26,6 +26,8 @@ const FANTASY_SKIN: Skin = {
   subtaskDone: (c) => `Foe vanquished! +${c} gold`,
   operationDone: (b) => `Raid complete! Bonus +${b} gold`,
   calendar: 'Almanac',
+  capacityFull: 'Overcrowded',
+  capacityOverflow: 'Crowded',
 }
 
 export { FANTASY_SKIN }

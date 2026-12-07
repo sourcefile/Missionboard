@@ -49,7 +49,7 @@ export const CalendarPanel = ({ tasks, weekStart, skin }: CalendarPanelProps) =>
             </span>
           ))}
           {cal.weeks.flat().map((cell) => (
-            <CalendarDay key={cell.plan.day} cell={cell} onSelect={cal.selectDay} />
+            <CalendarDay key={cell.plan.day} cell={cell} skin={skin} onSelect={cal.selectDay} />
           ))}
         </div>
         <DayDetail date={cal.selectedDate} plan={cal.selected} skin={skin} />

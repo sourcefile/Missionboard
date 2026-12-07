@@ -16,11 +16,11 @@ const dateFormat = new Intl.DateTimeFormat(undefined, {
   month: 'long',
 })
 
-const summaryOf = (plan: DayPlan) => {
+const summaryOf = (plan: DayPlan, skin: Skin) => {
   if (plan.status === 'full')
-    return `Full: planned ${fmtDuration(plan.plannedMinutes)} of an 8h day`
+    return `${skin.capacityFull}: ${fmtDuration(plan.plannedMinutes)} planned in an 8h day`
   if (plan.status === 'overflow')
-    return `Possible overflow: ${fmtDuration(plan.overMinutes)} over with daily & weekly`
+    return `${skin.capacityOverflow}: ${fmtDuration(plan.overMinutes)} over with daily & weekly`
 
   return `${fmtDuration(WORKDAY_MINUTES - plan.plannedMinutes - plan.routineMinutes)} free of 8h`
 }
@@ -51,8 +51,8 @@ export const DayDetail = ({ date, plan, skin }: DayDetailProps) => (
   <div className='cal-detail' aria-live='polite'>
     <div className='cal-detail-head'>
       <h3>{dateFormat.format(date)}</h3>
-      <CapacityMeter plan={plan} />
-      <span className={`hint cal-summary cal-summary-${plan.status}`}>{summaryOf(plan)}</span>
+      <CapacityMeter plan={plan} skin={skin} />
+      <span className={`hint cal-summary cal-summary-${plan.status}`}>{summaryOf(plan, skin)}</span>
     </div>
     {plan.planned.length > 0 ? (
       <EntryGroup

@@ -191,6 +191,38 @@ describe('dashboard', () => {
     expect(screen.getByRole('region', { name: 'Almanac' })).toBeTruthy()
   })
 
+  it('names an overloaded day in the words of each look', async () => {
+    const today = new Date()
+    const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+    const big = task({
+      id: 6,
+      title: 'Marathon',
+      kind: 'duration',
+      credits: 10,
+      day,
+      durationMin: 540,
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ ...state, tasks: [...state.tasks, big] }), {
+            headers: { 'Content-Type': 'application/json' },
+          }),
+      ),
+    )
+    render(<Board />)
+    const calendar = await screen.findByRole('region', { name: 'Calendar' })
+    expect(within(calendar).getByRole('button', { pressed: true }).textContent).toContain(
+      'Overload',
+    )
+    fireEvent.click(screen.getByRole('radio', { name: 'Fantasy' }))
+    const almanac = screen.getByRole('region', { name: 'Almanac' })
+    expect(within(almanac).getByRole('button', { pressed: true }).textContent).toContain(
+      'Overcrowded',
+    )
+  })
+
   it("shows an operation's subtasks, named Raid in the fantasy look", async () => {
     const op = task({
       id: 4,
