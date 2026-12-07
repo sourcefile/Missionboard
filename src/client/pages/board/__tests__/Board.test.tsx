@@ -179,9 +179,10 @@ describe('dashboard', () => {
     expect(within(calendar).getByText('Plan sprint', { selector: '.cal-title' })).toBeTruthy()
     const detail = within(calendar).getByText('Plan sprint', { selector: '.cal-entry-title' })
     expect(detail.closest('.cal-entry')?.textContent).toContain('2h')
-    // 2 hours of 8: 75% left. Stretch (daily) has no estimate.
+    // 2 hours of 8: 75% left. Stretch (daily) has no estimate and is listed apart.
     expect(within(calendar).getByRole('button', { pressed: true }).textContent).toContain('75%')
-    expect(within(calendar).getByText('Stretch', { selector: '.cal-entry-title' })).toBeTruthy()
+    const routine = within(calendar).getByText('Stretch', { selector: '.cal-entry-title' })
+    expect(routine.closest('.cal-group')?.textContent).toContain('Daily & weekly')
 
     fireEvent.click(screen.getByRole('tab', { name: 'Calendar' }))
     expect(document.querySelector('.shell')?.getAttribute('data-view')).toBe('calendar')

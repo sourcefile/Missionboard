@@ -1,3 +1,4 @@
+import { type DayPlan } from '../../../../../shared/calendar'
 import { fmtDay } from '../../boardUtils'
 import { type CalendarCell } from '../../types'
 import { CapacityMeter } from './CapacityMeter'
@@ -10,11 +11,18 @@ interface CalendarDayProps {
 /** How many mission names fit in a day cell before "+N more". */
 const SHOWN_TITLES = 3
 
+const statusText = ({ status, leftPct }: DayPlan) => {
+  if (status === 'full') return 'full'
+  if (status === 'overflow') return 'possible overflow'
+
+  return `${leftPct}% left`
+}
+
 /** One day in the month grid: its date, room left and the first few missions. */
 export const CalendarDay = ({ cell, onSelect }: CalendarDayProps) => {
   const { date, plan, isToday, isInMonth, isSelected } = cell
-  // Daily missions are on every day, so the cells leave them out; the day's list shows them.
-  const planned = plan.entries.filter((e) => !e.isRoutine)
+  // Daily and weekly missions are on every day, so the cells leave them out; the day's list shows them.
+  const { planned } = plan
   const shown = planned.slice(0, SHOWN_TITLES)
   const more = planned.length - shown.length
   const className = `cal-day ${isInMonth ? '' : 'is-other'} ${isToday ? 'is-today' : ''}`
@@ -24,7 +32,7 @@ export const CalendarDay = ({ cell, onSelect }: CalendarDayProps) => {
       type='button'
       className={className}
       aria-pressed={isSelected}
-      aria-label={`${fmtDay(date)}, ${plan.entries.length} planned, ${plan.leftPct}% left`}
+      aria-label={`${fmtDay(date)}, ${planned.length} planned, ${statusText(plan)}`}
       onClick={() => onSelect(date)}
     >
       <span className='cal-date'>{date.getDate()}</span>

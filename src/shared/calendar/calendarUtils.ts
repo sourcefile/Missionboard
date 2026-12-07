@@ -1,6 +1,6 @@
 import { type Task } from '../game/types.js'
 import { WORKDAY_MINUTES } from './calendarConstants.js'
-import { type CalendarEntry, type DayPlan } from './types.js'
+import { type CalendarEntry, type DayPlan, type DayStatus } from './types.js'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -35,20 +35,23 @@ const windowMinutesOn = (task: Task, day: Date): number => {
   return Math.max(0, Math.round((to - from) / 60000))
 }
 
-/** The mission as it sits on `day`, or null when it isn't on that day. Weekly missions have no day. */
+/**
+ * The mission as it sits on `day`, or null when it isn't on that day. Daily and weekly missions sit
+ * on every day from today on; a weekly one counts a seventh of its time per day.
+ */
 const entryOn = (task: Task, day: Date, today: Date): CalendarEntry | null => {
-  if (task.kind === 'weekly') return null
+  if (task.kind === 'daily' || task.kind === 'weekly') {
+    if (day < startOfDay(today)) return null
+    const perDay =
+      task.kind === 'weekly' && task.durationMin ? task.durationMin / 7 : task.durationMin
+
+    return { task, minutes: perDay === null ? null : Math.round(perDay), isRoutine: true }
+  }
 
   if (task.kind === 'window') {
     const minutes = windowMinutesOn(task, day)
 
     return minutes > 0 ? { task, minutes, isRoutine: false } : null
-  }
-
-  if (task.kind === 'daily') {
-    if (day < startOfDay(today)) return null
-
-    return { task, minutes: task.durationMin, isRoutine: true }
   }
 
   if (task.day !== dayKey(day)) return null
@@ -61,21 +64,41 @@ const byStart = (a: CalendarEntry, b: CalendarEntry) =>
   (a.task.start ? new Date(a.task.start).getTime() : Infinity) -
     (b.task.start ? new Date(b.task.start).getTime() : Infinity) || a.task.id - b.task.id
 
-/** Everything planned on `day` and the room left in an 8-hour working day. Done missions still count. */
+const sumMinutes = (entries: CalendarEntry[]) =>
+  entries.reduce((sum, e) => sum + (e.minutes ?? 0), 0)
+
+const statusOf = (planned: number, total: number): DayStatus => {
+  if (planned > WORKDAY_MINUTES) return 'full'
+  if (total > WORKDAY_MINUTES) return 'overflow'
+
+  return total > 0 ? 'ok' : 'free'
+}
+
+/**
+ * Everything on `day` and the room left in an 8-hour working day, every day of the week.
+ * Done missions still count: the time was spent.
+ */
 const planDay = (tasks: Task[], day: Date, today = new Date()): DayPlan => {
   const start = startOfDay(day)
   const entries = tasks
     .map((t) => entryOn(t, start, today))
     .filter((e): e is CalendarEntry => e !== null)
     .sort(byStart)
-  const usedMinutes = entries.reduce((sum, e) => sum + (e.minutes ?? 0), 0)
+  const planned = entries.filter((e) => !e.isRoutine)
+  const routines = entries.filter((e) => e.isRoutine)
+  const plannedMinutes = sumMinutes(planned)
+  const routineMinutes = sumMinutes(routines)
+  const total = plannedMinutes + routineMinutes
 
   return {
     day: dayKey(start),
-    entries,
-    usedMinutes,
-    leftPct: Math.max(0, Math.round(((WORKDAY_MINUTES - usedMinutes) / WORKDAY_MINUTES) * 100)),
-    overMinutes: Math.max(0, usedMinutes - WORKDAY_MINUTES),
+    planned,
+    routines,
+    plannedMinutes,
+    routineMinutes,
+    leftPct: Math.max(0, Math.round(((WORKDAY_MINUTES - total) / WORKDAY_MINUTES) * 100)),
+    overMinutes: Math.max(0, total - WORKDAY_MINUTES),
+    status: statusOf(plannedMinutes, total),
     unestimatedCount: entries.filter((e) => e.minutes === null).length,
   }
 }

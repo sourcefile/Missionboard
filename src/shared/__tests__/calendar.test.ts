@@ -44,18 +44,50 @@ describe('room left in a day', () => {
       tuesday,
       today,
     )
-    expect(plan.entries.map((e) => e.task.id)).toEqual([1, 2, 3])
-    expect(plan).toMatchObject({ usedMinutes: 180, leftPct: 63, overMinutes: 0 })
+    expect(plan.planned.map((e) => e.task.id)).toEqual([1, 2, 3])
+    expect(plan).toMatchObject({ plannedMinutes: 180, leftPct: 63, status: 'ok' })
     expect(plan.unestimatedCount).toBe(1)
   })
 
-  it('reports overbooked days at 0% with the time over', () => {
+  it('counts weekends as 8-hour days too', () => {
+    const sunday = new Date(2026, 11, 13)
+    const plan = planDay(
+      [task({ id: 1, kind: 'duration', durationMin: 240, day: '2026-12-13' })],
+      sunday,
+      today,
+    )
+    expect(plan).toMatchObject({ leftPct: 50, status: 'ok' })
+    expect(planDay([], sunday, today).status).toBe('free')
+  })
+
+  it('marks a day full when planned missions alone go past 8 hours', () => {
     const plan = planDay(
       [task({ id: 1, kind: 'duration', durationMin: 600, day: '2026-12-08' })],
       tuesday,
       today,
     )
-    expect(plan).toMatchObject({ leftPct: 0, overMinutes: 120 })
+    expect(plan).toMatchObject({ leftPct: 0, overMinutes: 120, status: 'full' })
+  })
+
+  it('marks a possible overflow when only daily and weekly missions push it past 8 hours', () => {
+    const tasks = [
+      task({ id: 1, kind: 'duration', durationMin: 420, day: '2026-12-08' }),
+      task({ id: 2, kind: 'daily', durationMin: 30 }),
+      task({ id: 3, kind: 'weekly', durationMin: 210 }),
+    ]
+    const plan = planDay(tasks, tuesday, today)
+    expect(plan.routines.map((e) => [e.task.id, e.minutes])).toEqual([
+      [2, 30],
+      [3, 30],
+    ])
+    // Exactly 8 hours still fits.
+    expect(plan).toMatchObject({ plannedMinutes: 420, routineMinutes: 60, status: 'ok' })
+    const more = [...tasks, task({ id: 4, kind: 'daily', durationMin: 15 })]
+    expect(planDay(more, tuesday, today)).toMatchObject({
+      leftPct: 0,
+      overMinutes: 15,
+      status: 'overflow',
+    })
   })
 
   it('splits fixed-time missions over midnight and lists them by start', () => {
@@ -72,22 +104,20 @@ describe('room left in a day', () => {
       end: new Date(2026, 11, 8, 10, 0).toISOString(),
     })
     expect(
-      planDay([late, early], tuesday, today).entries.map((e) => [e.task.id, e.minutes]),
+      planDay([late, early], tuesday, today).planned.map((e) => [e.task.id, e.minutes]),
     ).toEqual([
       [2, 60],
       [1, 60],
     ])
-    expect(planDay([late], new Date(2026, 11, 9), today).usedMinutes).toBe(90)
+    expect(planDay([late], new Date(2026, 11, 9), today).plannedMinutes).toBe(90)
   })
 
-  it('puts daily missions on every day from today, and weekly ones on none', () => {
-    const tasks = [
-      task({ id: 1, kind: 'daily', durationMin: 30 }),
-      task({ id: 2, kind: 'weekly', durationMin: 60 }),
-    ]
-    expect(planDay(tasks, today, today).entries).toEqual([
+  it('puts daily and weekly missions on every day from today, not on past days', () => {
+    const tasks = [task({ id: 1, kind: 'daily', durationMin: 30 }), task({ id: 2, kind: 'weekly' })]
+    expect(planDay(tasks, today, today).routines).toEqual([
       { task: tasks[0], minutes: 30, isRoutine: true },
+      { task: tasks[1], minutes: null, isRoutine: true },
     ])
-    expect(planDay(tasks, new Date(2026, 11, 6), today).entries).toEqual([])
+    expect(planDay(tasks, new Date(2026, 11, 6), today).routines).toEqual([])
   })
 })

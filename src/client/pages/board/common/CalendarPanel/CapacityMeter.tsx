@@ -1,38 +1,50 @@
-import { type DayPlan } from '../../../../../shared/calendar'
+import { WORKDAY_MINUTES, type DayPlan } from '../../../../../shared/calendar'
 import { fmtDuration } from '../../boardUtils'
 
 interface CapacityMeterProps {
   plan: DayPlan
 }
 
-const capacityTone = ({ leftPct, overMinutes }: DayPlan) => {
-  if (overMinutes > 0) return 'over'
-  if (leftPct <= 25) return 'tight'
+const share = (minutes: number) => Math.min(100, (minutes / WORKDAY_MINUTES) * 100)
 
-  return leftPct === 100 ? 'free' : 'ok'
+const capacityLabel = ({ status, leftPct }: DayPlan) => {
+  if (status === 'full') return 'Full'
+  if (status === 'overflow') return 'Overflow?'
+
+  return `${leftPct}%`
 }
 
-const capacityTitle = ({ leftPct, usedMinutes, overMinutes, unestimatedCount }: DayPlan) => {
-  const used = usedMinutes ? `${fmtDuration(usedMinutes)} planned` : 'Nothing planned'
-  const room = overMinutes > 0 ? `${fmtDuration(overMinutes)} over` : `${leftPct}% left`
-  const unknown = unestimatedCount ? `, ${unestimatedCount} without an estimate` : ''
+const capacityTitle = (plan: DayPlan) => {
+  const parts = [
+    `${fmtDuration(plan.plannedMinutes)} planned`,
+    `${fmtDuration(plan.routineMinutes)} daily & weekly`,
+  ]
+  if (plan.status === 'full') parts.push('planned missions alone go past 8h')
+  else if (plan.status === 'overflow') parts.push('may overflow with daily & weekly missions')
+  else parts.push(`${plan.leftPct}% of 8h left`)
+  if (plan.unestimatedCount) parts.push(`${plan.unestimatedCount} without an estimate`)
 
-  return `${used}, ${room} of an 8h day${unknown}`
+  return parts.join(', ')
 }
 
-/** Bar and percentage of the working day still free; red once the day is overbooked. */
+/**
+ * Bar of the 8-hour day: planned missions solid, daily and weekly ones striped.
+ * Red when planned missions alone don't fit, orange when they only overflow with the routines.
+ */
 export const CapacityMeter = ({ plan }: CapacityMeterProps) => {
-  const tone = capacityTone(plan)
-  const label = plan.overMinutes > 0 ? `+${fmtDuration(plan.overMinutes)}` : `${plan.leftPct}%`
+  const plannedPct = share(plan.plannedMinutes)
+  const routinePct = Math.min(100 - plannedPct, share(plan.routineMinutes))
+  const hasRoom = plan.status === 'free' || plan.status === 'ok'
 
   return (
-    <span className={`capacity capacity-${tone}`} title={capacityTitle(plan)}>
+    <span className={`capacity capacity-${plan.status}`} title={capacityTitle(plan)}>
       <span className='capacity-bar'>
-        <i style={{ width: `${100 - plan.leftPct}%` }} />
+        <i className='capacity-planned' style={{ width: `${plannedPct}%` }} />
+        <i className='capacity-routine' style={{ width: `${routinePct}%` }} />
       </span>
       <span className='capacity-pct'>
-        {label}
-        <span className='capacity-word'>{plan.overMinutes > 0 ? ' over' : ' left'}</span>
+        {capacityLabel(plan)}
+        {hasRoom && <span className='capacity-word'> left</span>}
       </span>
     </span>
   )

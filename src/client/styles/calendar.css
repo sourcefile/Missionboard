@@ -79,16 +79,27 @@
   color: var(--green);
 }
 .capacity-bar {
+  display: flex;
   flex: 1;
   min-width: 24px;
-  height: 4px;
+  height: 5px;
   overflow: hidden;
   background: color-mix(in srgb, var(--muted) 25%, transparent);
 }
 .capacity-bar i {
   display: block;
   height: 100%;
+}
+.capacity-planned {
   background: currentColor;
+}
+/* daily and weekly missions: striped, since they may land on another day */
+.capacity-routine {
+  background: repeating-linear-gradient(
+    135deg,
+    currentColor 0 2px,
+    color-mix(in srgb, currentColor 35%, transparent) 2px 4px
+  );
 }
 .capacity-pct {
   white-space: nowrap;
@@ -96,10 +107,12 @@
 .capacity-free {
   color: var(--muted);
 }
-.capacity-tight {
+.capacity-overflow,
+.cal-summary-overflow {
   color: var(--orange);
 }
-.capacity-over {
+.capacity-full,
+.cal-summary-full {
   color: var(--magenta);
 }
 .cal-titles {
@@ -146,6 +159,20 @@
   font-family: var(--f-display);
   font-size: 0.95rem;
   color: var(--title);
+}
+.cal-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cal-group-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 .cal-empty {
   margin: 0;
