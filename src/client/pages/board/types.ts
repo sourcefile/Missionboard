@@ -1,3 +1,4 @@
+import { type DayPlan } from '../../../shared/calendar'
 import { type BoardState, type Task, type TaskKind } from '../../../shared/game'
 
 /** The missions tabs. */
@@ -37,10 +38,23 @@ type SubtaskRow = {
   xp: { skillId: number; amount: string }[]
 }
 
+/** Which part of the board a phone shows; wider screens show both. */
+type View = 'board' | 'calendar'
+
+/** One day in the month grid. */
+type CalendarCell = {
+  date: Date
+  plan: DayPlan
+  isToday: boolean
+  isInMonth: boolean
+  isSelected: boolean
+}
+
 /** A "Skill XP" row in the mission form; an empty skillId means "No skill". */
 type XpRow = { skillId: string; amount: string }
 
 export type {
+  CalendarCell,
   Confirming,
   Editing,
   Filter,
@@ -51,5 +65,6 @@ export type {
   RunAction,
   SubtaskRow,
   Toast,
+  View,
   XpRow,
 }

@@ -8,6 +8,7 @@ import { DEFAULT_RANKS } from '../../../../shared/ranks'
 const base = {
   durationMin: null,
   day: null,
+  weekday: null,
   start: null,
   end: null,
   xp: [],
@@ -93,7 +94,7 @@ describe('dashboard', () => {
   it('groups daily missions and shows their streak', async () => {
     serve()
     render(<Board />)
-    expect(await screen.findByText('Stretch')).toBeTruthy()
+    expect(await screen.findByText('Stretch', { selector: '.m-title' })).toBeTruthy()
     expect(screen.getByText('Daily', { selector: '.group' })).toBeTruthy()
     expect(screen.getByText('Streak 4')).toBeTruthy()
   })
@@ -140,7 +141,7 @@ describe('dashboard', () => {
     const fitness = within(skills).getByRole('button', { name: 'Fitness' })
     fireEvent.click(fitness)
     expect(fitness.getAttribute('aria-pressed')).toBe('true')
-    expect(screen.getByText('Stretch')).toBeTruthy()
+    expect(screen.getByText('Stretch', { selector: '.m-title' })).toBeTruthy()
     expect(screen.queryByText('Write report')).toBeNull()
     fireEvent.click(within(skills).getByRole('button', { name: 'Focus' }))
     expect(screen.getByText('Write report')).toBeTruthy()
@@ -152,6 +153,74 @@ describe('dashboard', () => {
     expect(screen.getByText('Tidy desk')).toBeTruthy()
     expect((search as HTMLInputElement).value).toBe('')
     expect(fitness.getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('shows planned missions on the calendar with the room left that day', async () => {
+    const today = new Date()
+    const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+    const planned = task({
+      id: 5,
+      title: 'Plan sprint',
+      kind: 'extra',
+      credits: 10,
+      day,
+      durationMin: 120,
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ ...state, tasks: [...state.tasks, planned] }), {
+            headers: { 'Content-Type': 'application/json' },
+          }),
+      ),
+    )
+    render(<Board />)
+    const calendar = await screen.findByRole('region', { name: 'Calendar' })
+    expect(within(calendar).getByText('Plan sprint', { selector: '.cal-title' })).toBeTruthy()
+    const detail = within(calendar).getByText('Plan sprint', { selector: '.cal-entry-title' })
+    expect(detail.closest('.cal-entry')?.textContent).toContain('2h')
+    // 2 hours of 8: 75% left. Stretch (daily) has no estimate and is listed apart.
+    expect(within(calendar).getByRole('button', { pressed: true }).textContent).toContain('75%')
+    const routine = within(calendar).getByText('Stretch', { selector: '.cal-entry-title' })
+    expect(routine.closest('.cal-group')?.textContent).toContain('Daily & weekly')
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Calendar' }))
+    expect(document.querySelector('.shell')?.getAttribute('data-view')).toBe('calendar')
+    fireEvent.click(screen.getByRole('radio', { name: 'Fantasy' }))
+    expect(screen.getByRole('region', { name: 'Almanac' })).toBeTruthy()
+  })
+
+  it('names an overloaded day in the words of each look', async () => {
+    const today = new Date()
+    const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+    const big = task({
+      id: 6,
+      title: 'Marathon',
+      kind: 'duration',
+      credits: 10,
+      day,
+      durationMin: 540,
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ ...state, tasks: [...state.tasks, big] }), {
+            headers: { 'Content-Type': 'application/json' },
+          }),
+      ),
+    )
+    render(<Board />)
+    const calendar = await screen.findByRole('region', { name: 'Calendar' })
+    expect(within(calendar).getByRole('button', { pressed: true }).textContent).toContain(
+      'Overload',
+    )
+    fireEvent.click(screen.getByRole('radio', { name: 'Fantasy' }))
+    const almanac = screen.getByRole('region', { name: 'Almanac' })
+    expect(within(almanac).getByRole('button', { pressed: true }).textContent).toContain(
+      'Overcrowded',
+    )
   })
 
   it("shows an operation's subtasks, named Raid in the fantasy look", async () => {

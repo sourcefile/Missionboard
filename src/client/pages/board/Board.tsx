@@ -9,14 +9,24 @@ import {
   updateReward,
 } from './boardApi'
 import { summarize } from './boardUtils'
-import { CreditLog, Hud, MissionsPanel, RanksPanel, ShopPanel, SkillsPanel } from './common'
+import {
+  CalendarPanel,
+  CreditLog,
+  Hud,
+  MissionsPanel,
+  RanksPanel,
+  ShopPanel,
+  SkillsPanel,
+  ViewSwitch,
+} from './common'
 import { useBoard, useSkin } from './hooks'
-import { type Confirming } from './types'
+import { type Confirming, type View } from './types'
 
 export const Board = () => {
   const { skin, skinName, setSkinName } = useSkin()
   const { state, loadError, toast, pulse, run, payout } = useBoard(skinName)
   const [confirming, setConfirming] = useState<Confirming>(null)
+  const [view, setView] = useState<View>('board')
 
   const handleRemoveSkill = (id: number) => {
     setConfirming(null)
@@ -34,7 +44,7 @@ export const Board = () => {
   const summary = summarize(state)
 
   return (
-    <div className='shell'>
+    <div className='shell' data-view={view}>
       <Hud
         skin={skin}
         skinName={skinName}
@@ -43,6 +53,8 @@ export const Board = () => {
         pulse={pulse}
         onSkinChange={setSkinName}
       />
+      <ViewSwitch view={view} skin={skin} onChange={setView} />
+      <CalendarPanel tasks={state.tasks} weekStart={state.weekStart} skin={skin} />
       <main className='grid'>
         <MissionsPanel
           state={state}

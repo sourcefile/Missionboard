@@ -105,6 +105,7 @@ html[data-skin='fantasy'] {
 /* ---- pins: one per notice, coloured by what it is ---- */
 [data-skin='fantasy'] .hud-stat::before,
 [data-skin='fantasy'] .side .panel::before,
+[data-skin='fantasy'] .panel-calendar::before,
 [data-skin='fantasy'] .missions .mission::before {
   content: '';
   display: block;
@@ -237,6 +238,7 @@ html[data-skin='fantasy'] {
 /* ---- parchment surfaces ---- */
 [data-skin='fantasy'] .hud-stat,
 [data-skin='fantasy'] .side .panel,
+[data-skin='fantasy'] .panel-calendar,
 [data-skin='fantasy'] .mission,
 [data-skin='fantasy'] .finder,
 [data-skin='fantasy'] .mform,
@@ -633,6 +635,44 @@ html[data-skin='fantasy'] {
 }
 [data-skin='fantasy'] .toast-err {
   color: var(--magenta);
+}
+
+/* ---- the almanac: a parchment page with inked day boxes ---- */
+[data-skin='fantasy'] .panel-calendar {
+  --pin: #85590a;
+  padding-top: 22px;
+}
+[data-skin='fantasy'] .cal-day,
+[data-skin='fantasy'] .cal-detail {
+  background: rgba(255, 250, 235, 0.55);
+  border-color: rgba(120, 80, 30, 0.35);
+}
+[data-skin='fantasy'] .cal-day[aria-pressed='true'] {
+  border-color: var(--magenta);
+  box-shadow: inset 0 0 0 1px var(--magenta);
+}
+[data-skin='fantasy'] .cal-day.is-today .cal-date {
+  color: var(--magenta);
+}
+[data-skin='fantasy'] .cal-title,
+[data-skin='fantasy'] .cal-entry {
+  font-family: var(--f-notice);
+}
+[data-skin='fantasy'] .cal-dot {
+  background: var(--magenta);
+}
+[data-skin='fantasy'] .capacity-bar {
+  border-radius: 999px;
+}
+[data-skin='fantasy'] .view-switch {
+  background: var(--paper);
+  box-shadow: var(--paper-edge), var(--drop);
+  border: 0;
+}
+[data-skin='fantasy'] .view-switch button[aria-selected='true'] {
+  color: #fbf3df;
+  background: #9b2a24;
+  box-shadow: none;
 }
 
 @media (max-width: 640px) {

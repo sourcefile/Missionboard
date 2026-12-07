@@ -41,10 +41,14 @@ export const MissionForm = ({ task, skin, skills, onSave, onCancel }: MissionFor
         day={form.day}
         start={form.start}
         end={form.end}
+        estimate={form.estimate}
+        weekday={form.weekday}
         onDurationChange={form.setDuration}
         onDayChange={form.setDay}
         onStartChange={form.setStart}
         onEndChange={form.setEnd}
+        onEstimateChange={form.setEstimate}
+        onWeekdayChange={form.setWeekday}
       />
       {form.isOperation && (
         <SubtaskFields

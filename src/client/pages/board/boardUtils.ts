@@ -24,7 +24,7 @@ import {
   type RankStatus,
 } from '../../../shared/ranks'
 import { SKINS, type SkinName } from '../../constants'
-import { FILTER_STORAGE_KEY, FILTERS, LOG_SIZE } from './boardConstants'
+import { FILTER_STORAGE_KEY, FILTERS, LOG_SIZE, WEEKDAY_NAMES } from './boardConstants'
 import { type Filter, type LogEntry } from './types'
 
 type BoardSummary = {
@@ -77,10 +77,22 @@ const windowLabel = (start: string, end: string, now: Date): string => {
   return `${dayPart} ${timeFormat.format(s)}–${sameDay ? timeFormat.format(e) : `${fmtDay(e)} ${timeFormat.format(e)}`}`
 }
 
+/** "est. 2h · Tue 8 Dec" for extra missions and operations with a plan day or estimate. */
+const planLabel = (t: Task, now: Date): string => {
+  const parts = t.durationMin ? [`est. ${fmtDuration(t.durationMin)}`] : []
+  if (t.day) {
+    const day = localDay(t.day)
+    parts.push(day.toDateString() === now.toDateString() ? 'Today' : fmtDay(day))
+  }
+
+  return parts.join(' · ')
+}
+
 const whenLabel = (t: Task, now = new Date()): string => {
   if (isRecurring(t.kind)) {
     return [
       t.kind === 'daily' ? 'Every day' : 'Every week',
+      t.kind === 'weekly' && t.weekday != null ? WEEKDAY_NAMES[t.weekday] : '',
       t.durationMin ? fmtDuration(t.durationMin) : '',
     ]
       .filter(Boolean)
@@ -97,13 +109,14 @@ const whenLabel = (t: Task, now = new Date()): string => {
     return parts.join(' · ')
   }
 
+  const plan = planLabel(t, now)
   if (t.kind === 'operation') {
     const done = t.subtasks.filter((s) => s.done).length
 
-    return `${done}/${t.subtasks.length} subtasks`
+    return [`${done}/${t.subtasks.length} subtasks`, plan].filter(Boolean).join(' · ')
   }
 
-  return 'No deadline'
+  return plan || 'No deadline'
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')

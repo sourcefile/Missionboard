@@ -28,6 +28,12 @@ type Skin = {
   operations: string
   subtaskDone: (credits: number) => string
   operationDone: (bonus: number) => string
+  /** The calendar view's name. */
+  calendar: string
+  /** Calendar day whose planned missions alone go past the working day. */
+  capacityFull: string
+  /** Calendar day that only goes past the working day with daily and weekly missions. */
+  capacityOverflow: string
 }
 
 export type { Skin, SkinName }
