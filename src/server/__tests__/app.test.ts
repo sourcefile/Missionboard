@@ -37,6 +37,17 @@ describe('API', () => {
     expect(state.body.completions[0]).toMatchObject({ title: 'Deep work', credits: 30 })
   })
 
+  it('keeps the preferred day of a weekly mission', async () => {
+    const weekly = mission({ kind: 'weekly', weekday: 2, durationMin: 90 })
+    const created = await request(app).post('/api/tasks').send(weekly).expect(201)
+    expect(created.body).toMatchObject({ weekday: 2, durationMin: 90 })
+    const edited = await request(app)
+      .put(`/api/tasks/${created.body.id}`)
+      .send({ ...weekly, weekday: null })
+      .expect(200)
+    expect(edited.body.weekday).toBeNull()
+  })
+
   it('completing twice pays out once', async () => {
     const { body } = await request(app).post('/api/tasks').send(mission()).expect(201)
     await request(app).post(`/api/tasks/${body.id}/complete`)
@@ -304,6 +315,7 @@ describe('upgrading a first-version database', () => {
         credits: 5,
         durationMin: null,
         day: null,
+        weekday: null,
         start: null,
         end: null,
         xp: [],

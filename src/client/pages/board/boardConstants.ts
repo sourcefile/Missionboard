@@ -55,6 +55,9 @@ const KINDS: KindOption[] = [
   { kind: 'extra', label: 'Extra', hint: 'No hard deadline' },
 ]
 
+/** Day names by `Date.getDay()` index, for a weekly mission's preferred day. */
+const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
 /** XP a newly picked skill starts with in the mission form. */
 const DEFAULT_XP = '10'
 
@@ -69,4 +72,5 @@ export {
   TAGS,
   TIMING_LABELS,
   TOAST_MS,
+  WEEKDAY_NAMES,
 }

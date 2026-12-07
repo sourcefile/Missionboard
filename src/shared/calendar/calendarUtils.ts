@@ -36,16 +36,15 @@ const windowMinutesOn = (task: Task, day: Date): number => {
 }
 
 /**
- * The mission as it sits on `day`, or null when it isn't on that day. Daily and weekly missions sit
- * on every day from today on; a weekly one counts a seventh of its time per day.
+ * The mission as it sits on `day`, or null when it isn't on that day. From today on, daily missions
+ * sit on every day and weekly ones on their preferred day of the week (none set: not on the calendar).
  */
 const entryOn = (task: Task, day: Date, today: Date): CalendarEntry | null => {
   if (task.kind === 'daily' || task.kind === 'weekly') {
     if (day < startOfDay(today)) return null
-    const perDay =
-      task.kind === 'weekly' && task.durationMin ? task.durationMin / 7 : task.durationMin
+    if (task.kind === 'weekly' && task.weekday !== day.getDay()) return null
 
-    return { task, minutes: perDay === null ? null : Math.round(perDay), isRoutine: true }
+    return { task, minutes: task.durationMin, isRoutine: true }
   }
 
   if (task.kind === 'window') {

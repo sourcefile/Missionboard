@@ -183,6 +183,15 @@ describe('validateTask', () => {
     })
     expect(r.ok && r.value).toMatchObject({ day: null, start: null })
   })
+  it('lets weekly missions have a preferred day of the week', () => {
+    const r = validateTask({ ...base, kind: 'weekly', weekday: 3 })
+    expect(r.ok && r.value).toMatchObject({ weekday: 3 })
+    const none = validateTask({ ...base, kind: 'weekly', weekday: '' })
+    expect(none.ok && none.value).toMatchObject({ weekday: null })
+    expect(validateTask({ ...base, kind: 'weekly', weekday: 7 }).ok).toBe(false)
+    const daily = validateTask({ ...base, kind: 'daily', weekday: 3 })
+    expect(daily.ok && daily.value).toMatchObject({ weekday: null })
+  })
   it('lets extra missions and operations have a plan day and an estimate', () => {
     const r = validateTask({ ...base, kind: 'extra', durationMin: 90, day: '2026-12-08' })
     expect(r.ok && r.value).toMatchObject({ durationMin: 90, day: '2026-12-08' })

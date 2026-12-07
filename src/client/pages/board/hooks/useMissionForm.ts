@@ -27,6 +27,9 @@ type UseMissionFormReturn = {
   setStart: (start: string) => void
   end: string
   setEnd: (end: string) => void
+  /** Weekly missions: preferred day of the week as a `getDay()` index, or '' for none. */
+  weekday: string
+  setWeekday: (weekday: string) => void
   /** Extra missions and operations: estimated hours, as typed. */
   estimate: string
   setEstimate: (estimate: string) => void
@@ -118,6 +121,7 @@ export const useMissionForm = (
   )
   const [day, setDay] = useState(task?.day ?? '')
   const [estimate, setEstimate] = useState(() => initialEstimate(task))
+  const [weekday, setWeekday] = useState(task?.weekday == null ? '' : String(task.weekday))
   const [start, setStart] = useState(
     task?.start ? toLocalInput(new Date(task.start)) : toLocalInput(nextHour),
   )
@@ -167,6 +171,7 @@ export const useMissionForm = (
     credits: Math.round(Number(creditValue)),
     durationMin: durationOf(kind, duration, estimate),
     day: canPlan(kind) && day ? day : null,
+    weekday: kind === 'weekly' && weekday !== '' ? Number(weekday) : null,
     start: kind === 'window' ? new Date(start).toISOString() : null,
     end: kind === 'window' ? new Date(end).toISOString() : null,
     xp: xp
@@ -215,6 +220,8 @@ export const useMissionForm = (
     setEnd,
     estimate,
     setEstimate,
+    weekday,
+    setWeekday,
     credits,
     setCredits,
     creditValue,

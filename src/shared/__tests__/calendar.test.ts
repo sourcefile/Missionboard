@@ -7,6 +7,7 @@ const task = (t: Partial<Task> & Pick<Task, 'id' | 'kind'>): Task => ({
   credits: 10,
   durationMin: null,
   day: null,
+  weekday: null,
   start: null,
   end: null,
   xp: [],
@@ -73,7 +74,7 @@ describe('room left in a day', () => {
     const tasks = [
       task({ id: 1, kind: 'duration', durationMin: 420, day: '2026-12-08' }),
       task({ id: 2, kind: 'daily', durationMin: 30 }),
-      task({ id: 3, kind: 'weekly', durationMin: 210 }),
+      task({ id: 3, kind: 'weekly', durationMin: 30, weekday: 2 }),
     ]
     const plan = planDay(tasks, tuesday, today)
     expect(plan.routines.map((e) => [e.task.id, e.minutes])).toEqual([
@@ -112,12 +113,18 @@ describe('room left in a day', () => {
     expect(planDay([late], new Date(2026, 11, 9), today).plannedMinutes).toBe(90)
   })
 
-  it('puts daily and weekly missions on every day from today, not on past days', () => {
-    const tasks = [task({ id: 1, kind: 'daily', durationMin: 30 }), task({ id: 2, kind: 'weekly' })]
+  it('puts daily missions on every day and weekly ones on their preferred day, from today', () => {
+    const tasks = [
+      task({ id: 1, kind: 'daily', durationMin: 30 }),
+      task({ id: 2, kind: 'weekly', durationMin: 90, weekday: 1 }),
+      task({ id: 3, kind: 'weekly', durationMin: 60 }),
+    ]
     expect(planDay(tasks, today, today).routines).toEqual([
       { task: tasks[0], minutes: 30, isRoutine: true },
-      { task: tasks[1], minutes: null, isRoutine: true },
+      { task: tasks[1], minutes: 90, isRoutine: true },
     ])
-    expect(planDay(tasks, new Date(2026, 11, 6), today).routines).toEqual([])
+    expect(planDay(tasks, tuesday, today).routines.map((e) => e.task.id)).toEqual([1])
+    expect(planDay(tasks, new Date(2026, 11, 14), today).routineMinutes).toBe(120)
+    expect(planDay(tasks, new Date(2026, 10, 30), today).routines).toEqual([])
   })
 })

@@ -137,6 +137,11 @@ const validateSchedule = (r: Record<string, unknown>, out: Required<TaskInput>):
     return null
   }
 
+  if (out.kind === 'weekly' && !isEmpty(r.weekday)) {
+    if (!isInt(r.weekday) || r.weekday < 0 || r.weekday > 6) return 'Pick a day of the week.'
+    out.weekday = r.weekday
+  }
+
   if (isRecurring(out.kind) && !isEmpty(r.durationMin)) {
     if (!isInt(r.durationMin) || r.durationMin < 1 || r.durationMin > 24 * 60)
       return 'Set a duration between 1 minute and 24 hours, or leave it empty.'
@@ -166,6 +171,7 @@ const validateTask = (raw: unknown, knownSkills?: Set<number>): Result<Required<
     credits: r.credits,
     durationMin: null,
     day: null,
+    weekday: null,
     start: null,
     end: null,
     xp: [],

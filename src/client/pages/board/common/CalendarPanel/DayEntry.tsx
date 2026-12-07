@@ -10,11 +10,10 @@ interface DayEntryProps {
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' })
 
-/** "09:00", "Every day", "1/7 of 3h 30m a week" or "" under a mission's name. */
+/** "09:00", "Every day", "Every week" or "" under a mission's name. */
 const entryWhen = ({ task }: CalendarEntry) => {
   if (task.kind === 'daily') return 'Every day'
-  if (task.kind === 'weekly')
-    return task.durationMin ? `1/7 of ${fmtDuration(task.durationMin)} a week` : 'Every week'
+  if (task.kind === 'weekly') return 'Every week'
   if (task.kind === 'window' && task.start) return timeFormat.format(new Date(task.start))
 
   return ''

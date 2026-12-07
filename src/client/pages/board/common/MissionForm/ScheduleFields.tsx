@@ -1,5 +1,6 @@
 import { type TaskKind } from '../../../../../shared/game'
 import { PlanFields } from './PlanFields'
+import { RoutineFields } from './RoutineFields'
 
 interface ScheduleFieldsProps {
   kind: TaskKind
@@ -8,11 +9,13 @@ interface ScheduleFieldsProps {
   start: string
   end: string
   estimate: string
+  weekday: string
   onDurationChange: (duration: string) => void
   onDayChange: (day: string) => void
   onStartChange: (start: string) => void
   onEndChange: (end: string) => void
   onEstimateChange: (estimate: string) => void
+  onWeekdayChange: (weekday: string) => void
 }
 
 /** The "when" inputs that belong to the picked mission type. */
@@ -23,11 +26,13 @@ export const ScheduleFields = ({
   start,
   end,
   estimate,
+  weekday,
   onDurationChange,
   onDayChange,
   onStartChange,
   onEndChange,
   onEstimateChange,
+  onWeekdayChange,
 }: ScheduleFieldsProps) => {
   if (kind === 'extra' || kind === 'operation') {
     return (
@@ -64,24 +69,13 @@ export const ScheduleFields = ({
 
   if (kind === 'daily' || kind === 'weekly') {
     return (
-      <div className='row'>
-        <label className='field'>
-          <span className='label'>Duration in minutes (optional)</span>
-          <input
-            id='m-duration'
-            type='number'
-            min={1}
-            value={duration}
-            onChange={(e) => onDurationChange(e.target.value)}
-            placeholder='No set time'
-          />
-        </label>
-        <p className='hint field-hint'>
-          {kind === 'daily'
-            ? "Refreshes at midnight once you've completed it."
-            : "Refreshes on the first day of the week once you've completed it."}
-        </p>
-      </div>
+      <RoutineFields
+        kind={kind}
+        duration={duration}
+        weekday={weekday}
+        onDurationChange={onDurationChange}
+        onWeekdayChange={onWeekdayChange}
+      />
     )
   }
 

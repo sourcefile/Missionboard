@@ -24,7 +24,7 @@ import {
   type RankStatus,
 } from '../../../shared/ranks'
 import { SKINS, type SkinName } from '../../constants'
-import { FILTER_STORAGE_KEY, FILTERS, LOG_SIZE } from './boardConstants'
+import { FILTER_STORAGE_KEY, FILTERS, LOG_SIZE, WEEKDAY_NAMES } from './boardConstants'
 import { type Filter, type LogEntry } from './types'
 
 type BoardSummary = {
@@ -92,6 +92,7 @@ const whenLabel = (t: Task, now = new Date()): string => {
   if (isRecurring(t.kind)) {
     return [
       t.kind === 'daily' ? 'Every day' : 'Every week',
+      t.kind === 'weekly' && t.weekday != null ? WEEKDAY_NAMES[t.weekday] : '',
       t.durationMin ? fmtDuration(t.durationMin) : '',
     ]
       .filter(Boolean)

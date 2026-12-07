@@ -29,8 +29,10 @@ type TaskInput = {
   credits: number
   /** Required for duration missions, optional for daily/weekly. */
   durationMin?: number | null
-  /** YYYY-MM-DD, optional plan date for duration missions. */
+  /** YYYY-MM-DD, optional plan date for duration missions, extra missions and operations. */
   day?: string | null
+  /** Weekly missions: preferred day of the week, 0 = Sunday ... 6 = Saturday. */
+  weekday?: number | null
   /** ISO date-time, window missions. */
   start?: string | null
   /** ISO date-time, window missions. */

@@ -99,7 +99,7 @@ class Store {
     }
   }
 
-  /** Schema versions: 1 = first release (done flag on tasks), 2 = completions ledger + daily/weekly missions, 3 = ranks, 4 = rank-restricted shop items, 5 = operations with subtasks. */
+  /** Schema versions: 1 = first release (done flag on tasks), 2 = completions ledger + daily/weekly missions, 3 = ranks, 4 = rank-restricted shop items, 5 = operations with subtasks, 6 = preferred weekday for weekly missions. */
   private migrate() {
     this.db.exec('CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)')
     const hasTasks = Boolean(
@@ -218,6 +218,14 @@ class Store {
           ALTER TABLE completions ADD COLUMN subtask_id INTEGER REFERENCES subtasks(id) ON DELETE SET NULL;
         `)
         this.setMeta('schema_version', '5')
+      })
+      version = 5
+    }
+
+    if (version === 5) {
+      this.tx(() => {
+        this.db.exec('ALTER TABLE tasks ADD COLUMN weekday INTEGER')
+        this.setMeta('schema_version', '6')
       })
     }
   }
@@ -369,6 +377,7 @@ class Store {
       credits: Number(r.credits),
       durationMin: r.duration_min == null ? null : Number(r.duration_min),
       day: (r.day as string) ?? null,
+      weekday: r.weekday == null ? null : Number(r.weekday),
       start: (r.start as string) ?? null,
       end: (r.end as string) ?? null,
       xp: JSON.parse(String(r.xp)),
@@ -481,7 +490,7 @@ class Store {
     const id = this.tx(() => {
       const r = this.db
         .prepare(
-          `INSERT INTO tasks (title, kind, credits, duration_min, day, start, "end", xp, created_at) VALUES (?,?,?,?,?,?,?,?,?)`,
+          `INSERT INTO tasks (title, kind, credits, duration_min, day, weekday, start, "end", xp, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)`,
         )
         .run(
           t.title,
@@ -489,6 +498,7 @@ class Store {
           t.credits,
           t.durationMin,
           t.day,
+          t.weekday ?? null,
           t.start,
           t.end,
           JSON.stringify(t.xp),
@@ -514,7 +524,7 @@ class Store {
       }
       this.db
         .prepare(
-          `UPDATE tasks SET title=?, kind=?, credits=?, duration_min=?, day=?, start=?, "end"=?, xp=? WHERE id=?`,
+          `UPDATE tasks SET title=?, kind=?, credits=?, duration_min=?, day=?, weekday=?, start=?, "end"=?, xp=? WHERE id=?`,
         )
         .run(
           t.title,
@@ -522,6 +532,7 @@ class Store {
           t.credits,
           t.durationMin,
           t.day,
+          t.weekday ?? null,
           t.start,
           t.end,
           JSON.stringify(t.xp),

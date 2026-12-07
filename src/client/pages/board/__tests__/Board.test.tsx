@@ -8,6 +8,7 @@ import { DEFAULT_RANKS } from '../../../../shared/ranks'
 const base = {
   durationMin: null,
   day: null,
+  weekday: null,
   start: null,
   end: null,
   xp: [],
